@@ -19,7 +19,24 @@ client = OpenAI(
 
 MODEL = "openai/gpt-oss-20b"
 
+# Usage tracking
+usage_stats = {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "total_cost": 0.0
+}
 
+# Practice prices per 1 million tokens (not actual Groq prices)
+INPUT_PRICE = 0.10
+OUTPUT_PRICE = 0.40
+
+
+def calculate_api_cost(input_tokens, output_tokens):
+    input_cost = (input_tokens / 1_000_000) * INPUT_PRICE
+    output_cost = (output_tokens / 1_000_000) * OUTPUT_PRICE
+
+    return input_cost + output_cost
 def summarize_text(text, length):
     try:
         response = client.chat.completions.create(
@@ -42,6 +59,32 @@ def summarize_text(text, length):
         )
 
         summary = response.choices[0].message.content
+        usage = response.usage
+
+        total_cost = calculate_api_cost(
+            usage.prompt_tokens,
+            usage.completion_tokens
+        )
+
+        # Update cumulative usage
+        usage_stats["input_tokens"] += usage.prompt_tokens
+        usage_stats["output_tokens"] += usage.completion_tokens
+        usage_stats["total_tokens"] += usage.total_tokens
+        usage_stats["total_cost"] += total_cost
+
+        # Display current request usage
+        print("\nCurrent Request Usage:")
+        print("Input tokens:", usage.prompt_tokens)
+        print("Output tokens:", usage.completion_tokens)
+        print("Total tokens:", usage.total_tokens)
+        print("Estimated cost: $", total_cost)
+
+        # Display cumulative usage
+        print("\nCumulative Usage:")
+        print("Total input tokens:", usage_stats["input_tokens"])
+        print("Total output tokens:", usage_stats["output_tokens"])
+        print("Total tokens:", usage_stats["total_tokens"])
+        print("Total estimated cost: $", usage_stats["total_cost"])
 
         if not summary or not summary.strip():
             print("The API returned an empty summary.")
