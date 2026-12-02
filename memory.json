@@ -1,8 +1,9 @@
 {
     "name": "Jaya",
-    "goal": "Become an AI Engineer",
+    "goal": "Become an AI Application Engineer",
     "interests": [
         "llm",
-        "django"
+        "django",
+        "FastAPI"
     ]
 }
